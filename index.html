@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Log — コンサル業務記録</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-2: #5a5a5a;
+    --ink-3: #9a9a9a;
+    --rule: #e4e0d8;
+    --bg: #f7f5f0;
+    --white: #ffffff;
+    --accent: #1a4480;
+    --accent-light: #e8eef8;
+    --gain: #0f6e3a;
+    --gain-light: #e6f5ed;
+    --gap: #b85c00;
+    --gap-light: #fef3e6;
+    --radius: 8px;
+    --mono: 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+  /* ─── Layout ─── */
+  .shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+  .sidebar { background: var(--ink); color: #fff; padding: 28px 20px; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; }
+  .main { padding: 32px 36px; max-width: 900px; }
+
+  /* ─── Sidebar ─── */
+  .logo { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #888; margin-bottom: 4px; }
+  .logo-title { font-size: 18px; font-weight: 600; color: #fff; line-height: 1.2; }
+  .nav-section { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #666; margin-bottom: 8px; }
+  .nav-btn { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #ccc; transition: background .15s, color .15s; border: none; background: none; width: 100%; text-align: left; }
+  .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,.1); color: #fff; }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .sidebar-kpi { background: rgba(255,255,255,.06); border-radius: 6px; padding: 12px 14px; }
+  .kpi-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2px; }
+  .kpi-val { font-size: 22px; font-weight: 600; color: #fff; }
+  .kpi-sub { font-size: 11px; color: #777; margin-top: 1px; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* ─── Section heads ─── */
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--ink-2); margin-bottom: 28px; }
+  .section-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+
+  /* ─── Log form ─── */
+  .card { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 20px; }
+  .form-row { margin-bottom: 14px; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; display: block; }
+  textarea, input[type=text], select { width: 100%; border: 1px solid var(--rule); border-radius: 6px; padding: 9px 12px; font-size: 13px; font-family: inherit; color: var(--ink); background: var(--bg); transition: border .15s; resize: vertical; }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); background: var(--white); }
+  textarea { min-height: 80px; }
+
+  /* ─── Tag selector ─── */
+  .tag-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-opt { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; border: 1px solid var(--rule); background: var(--bg); color: var(--ink-2); transition: all .15s; user-select: none; }
+  .tag-opt:hover { border-color: var(--accent); color: var(--accent); }
+  .tag-opt.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tag-opt.phase { }
+  .tag-opt.industry.selected { background: #4a3080; border-color: #4a3080; }
+
+  /* ─── Entry type toggle ─── */
+  .entry-type { display: flex; gap: 0; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin-bottom: 20px; }
+  .entry-type button { flex: 1; padding: 8px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; background: var(--bg); color: var(--ink-3); transition: all .15s; }
+  .entry-type button.active { background: var(--accent); color: #fff; }
+
+  /* ─── Buttons ─── */
+  .btn-primary { background: var(--accent); color: #fff; border: none; padding: 10px 22px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+  .btn-primary:hover { opacity: .85; }
+  .btn-sm { font-size: 11px; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink-2); cursor: pointer; transition: all .15s; }
+  .btn-sm:hover { border-color: var(--ink); color: var(--ink); }
+  .btn-danger { border-color: #e53e3e; color: #e53e3e; }
+
+  /* ─── Log list ─── */
+  .log-entry { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; position: relative; }
+  .log-entry:hover { border-color: #c8c4bc; }
+  .log-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .log-date { font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
+  .log-type-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 600; letter-spacing: .05em; }
+  .badge-timelog { background: #e8eef8; color: #1a4480; }
+  .badge-daily { background: #f0e8f8; color: #4a3080; }
+  .log-body { font-size: 13px; color: var(--ink); line-height: 1.65; margin-bottom: 10px; }
+  .log-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .log-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .log-tag.phase { background: var(--accent-light); color: var(--accent); }
+  .log-tag.industry { background: #ede8f8; color: #4a3080; }
+  .log-actions { position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+  .log-entry:hover .log-actions { opacity: 1; }
+
+  /* ─── Skill map ─── */
+  .skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .skill-card { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; }
+  .skill-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .skill-bar-wrap { height: 5px; background: var(--rule); border-radius: 999px; margin-bottom: 5px; overflow: hidden; }
+  .skill-bar { height: 100%; border-radius: 999px; background: var(--accent); transition: width .6s ease; }
+  .skill-count { font-size: 11px; color: var(--ink-3); }
+  .skill-card.gain { border-left: 3px solid var(--gain); }
+  .skill-card.gap { border-left: 3px solid var(--gap); opacity: .7; }
+
+  /* ─── Growth panel ─── */
+  .growth-section { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .growth-box { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px 20px; }
+  .growth-box.gain-box { border-top: 3px solid var(--gain); }
+  .growth-box.gap-box { border-top: 3px solid var(--gap); }
+  .growth-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; }
+  .growth-title.gain { color: var(--gain); }
+  .growth-title.gap { color: var(--gap); }
+  .growth-item { font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--rule); color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+  .growth-item:last-child { border-bottom: none; }
+  .growth-count { font-size: 11px; font-family: var(--mono); color: var(--ink-3); }
+
+  /* ─── Next action ─── */
+  .next-card { background: var(--accent); color: #fff; border-radius: var(--radius); padding: 20px 22px; margin-bottom: 20px; }
+  .next-title { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; opacity: .7; margin-bottom: 6px; }
+  .next-body { font-size: 14px; line-height: 1.6; }
+  .next-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .next-tag { font-size: 11px; background: rgba(255,255,255,.15); padding: 3px 9px; border-radius: 999px; }
+
+  /* ─── AI analysis ─── */
+  .ai-box { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px; }
+  .ai-loading { color: var(--ink-3); font-size: 13px; }
+  .ai-result { font-size: 13px; line-height: 1.75; white-space: pre-wrap; }
+  .ai-result strong { color: var(--accent); }
+
+  /* ─── Filter bar ─── */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+  .filter-bar input { flex: 1; min-width: 160px; }
+
+  /* ─── Toast ─── */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; opacity: 0; transform: translateY(8px); transition: all .25s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ─── Empty state ─── */
+  .empty { text-align: center; padding: 48px 24px; color: var(--ink-3); }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty-msg { font-size: 14px; }
+
+  /* ─── Export bar ─── */
+  .export-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px; }
+  .export-bar span { font-size: 12px; color: var(--ink-2); flex: 1; min-width: 120px; }
+  .btn-export { font-size: 12px; padding: 6px 14px; border-radius: 5px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; font-weight: 600; transition: all .15s; white-space: nowrap; }
+  .btn-export:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-export.csv { border-color: #0f6e3a; color: #0f6e3a; }
+  .btn-export.csv:hover { background: var(--gain-light); }
+  .btn-export.import-btn { border-color: var(--gap); color: var(--gap); }
+  .btn-export.import-btn:hover { background: var(--gap-light); }
+
+  /* ─── Drop zone ─── */
+  .drop-zone { border: 2px dashed var(--rule); border-radius: var(--radius); padding: 48px 24px; text-align: center; background: var(--white); transition: all .2s; cursor: pointer; }
+  .drop-zone.drag-over { border-color: var(--accent); background: var(--accent-light); }
+  .drop-icon { font-size: 40px; margin-bottom: 12px; }
+  .drop-msg { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .drop-sub { font-size: 13px; color: var(--ink-3); margin-bottom: 4px; }
+  .drop-types { font-size: 11px; color: var(--ink-3); margin-top: 14px; }
+  .work-file-info { background: var(--accent-light); border-radius: 6px; padding: 8px 12px; font-size: 12px; color: var(--accent); margin-bottom: 14px; font-weight: 600; }
+
+  /* ─── Claude Import ─── */
+  .how-to-box { background: var(--white); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px; }
+  .how-to-title { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
+  .how-to-steps { display: flex; flex-direction: column; gap: 7px; }
+  .how-to-step { font-size: 13px; color: var(--ink); display: flex; align-items: flex-start; gap: 8px; }
+  .step-num { background: var(--accent); color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .conv-card { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 8px; cursor: pointer; transition: all .15s; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .conv-card:hover { border-color: var(--accent); background: var(--accent-light); }
+  .conv-info { flex: 1; min-width: 0; }
+  .conv-name { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-meta { font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
+  .conv-preview { font-size: 12px; color: var(--ink-2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-btn { font-size: 11px; padding: 5px 12px; border-radius: 5px; border: 1px solid var(--accent); color: var(--accent); background: transparent; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all .15s; }
+  .conv-btn:hover { background: var(--accent); color: #fff; }
+
+  /* ─── Talk UI ─── */
+  .mode-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px; }
+  .mode-card { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px 16px; text-align: center; cursor: pointer; transition: all .18s; }
+  .mode-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+  .mode-icon { font-size: 28px; margin-bottom: 8px; }
+  .mode-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .mode-desc { font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+  .mode-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .mode-badge.quick { background: #FFF8E1; color: #BA7517; }
+  .mode-badge.deep { background: var(--accent-light); color: var(--accent); }
+  .mode-badge.vocab { background: var(--gain-light); color: var(--gain); }
+  .choice-list { display: flex; flex-wrap: wrap; gap: 7px; }
+  .choice-btn { font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); background: var(--accent-light); cursor: pointer; transition: all .15s; }
+  .choice-btn:hover { background: var(--accent); color: #fff; }
+  .vocab-title { font-size: 12px; font-weight: 600; color: var(--gain); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .vocab-row { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .vocab-row:last-child { border-bottom: none; }
+  .vocab-before { color: var(--ink-2); }
+  .vocab-arrow { color: var(--ink-3); text-align: center; }
+  .vocab-after { color: var(--gain); font-weight: 600; }
+  .talk-window { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; min-height: 160px; max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; margin-bottom: 12px; }
+  .talk-bubble { display: flex; gap: 10px; align-items: flex-start; }
+  .talk-bubble.ai .bubble-text { background: var(--accent-light); color: var(--ink); border-radius: 4px 14px 14px 14px; }
+  .talk-bubble.user { flex-direction: row-reverse; }
+  .talk-bubble.user .bubble-text { background: var(--accent); color: #fff; border-radius: 14px 4px 14px 14px; }
+  .bubble-text { padding: 10px 14px; font-size: 13px; line-height: 1.65; max-width: 80%; }
+  .bubble-avatar { width: 28px; height: 28px; border-radius: 50%; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--rule); margin-top: 2px; }
+  .talk-bubble.ai .bubble-avatar { background: var(--accent-light); }
+  .talk-bubble.user .bubble-avatar { background: var(--accent); }
+  .talk-input-wrap { display: flex; gap: 8px; align-items: flex-end; }
+  .talk-input { flex: 1; min-height: 60px; max-height: 140px; resize: vertical; }
+  .talk-send { padding: 10px 18px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: opacity .15s; flex-shrink: 0; height: fit-content; }
+  .talk-send:hover { opacity: .85; }
+  .talk-send:disabled { opacity: .4; cursor: not-allowed; }
+  .typing-dot { display: inline-flex; gap: 4px; align-items: center; padding: 10px 14px; }
+  .typing-dot span { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); animation: blink 1.2s infinite; }
+  .typing-dot span:nth-child(2) { animation-delay: .2s; }
+  .typing-dot span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+
+  @media (max-width: 720px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { height: auto; position: relative; }
+    .main { padding: 20px; }
+    .growth-section { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo">Consultant</div>
+      <div class="logo-title">Skill Log</div>
+    </div>
+
+    <div>
+      <div class="nav-section">メニュー</div>
+      <button class="nav-btn active" onclick="showPage('log')" id="nav-log">
+        <span class="nav-icon">✏️</span> 記録する
+      </button>
+      <button class="nav-btn" onclick="showPage('history')" id="nav-history">
+        <span class="nav-icon">📋</span> ログ一覧
+      </button>
+      <button class="nav-btn" onclick="showPage('skill')" id="nav-skill">
+        <span class="nav-icon">🧠</span> スキルマップ
+      </button>
+      <button class="nav-btn" onclick="showPage('growth')" id="nav-growth">
+        <span class="nav-icon">🎯</span> 成長分析
+      </button>
+      <button class="nav-btn" onclick="showPage('import-work')" id="nav-import-work">
+        <span class="nav-icon">📎</span> 成果物から記録
+      </button>
+      <button class="nav-btn" onclick="showPage('talk')" id="nav-talk">
+        <span class="nav-icon">💬</span> 今日何した？
+      </button>
+      <button class="nav-btn" onclick="showPage('claude-import')" id="nav-claude-import">
+        <span class="nav-icon">🤖</span> Claude会話から記録
+      </button>
+    </div>
+
+    <div>
+      <div class="nav-section">今週のサマリ</div>
+      <div class="kpi-grid">
+        <div class="sidebar-kpi">
+          <div class="kpi-label">ログ数</div>
+          <div class="kpi-val" id="kpi-total">0</div>
+          <div class="kpi-sub">今週</div>
+        </div>
+        <div class="sidebar-kpi">
+          <div class="kpi-label">スキル</div>
+          <div class="kpi-val" id="kpi-skills">0</div>
+          <div class="kpi-sub">種類</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)">
+      <div class="nav-section">データ管理</div>
+      <button class="nav-btn" onclick="exportJSON()" style="color:#9FE1CB">
+        <span class="nav-icon">💾</span> JSONで保存
+      </button>
+      <button class="nav-btn" onclick="exportCSV()" style="color:#9FE1CB">
+        <span class="nav-icon">📊</span> CSVで出力
+      </button>
+      <button class="nav-btn" onclick="document.getElementById('import-file').click()" style="color:#FAC775">
+        <span class="nav-icon">📂</span> JSONを読み込む
+      </button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ★ 記録ページ -->
+    <div class="page active" id="page-log">
+      <div class="page-title">今日の業務を記録する</div>
+      <div class="page-sub">タイムログ（作業の都度）またはデイリーレビュー（1日の終わりに）で記録できます。</div>
+
+      <div class="entry-type">
+        <button class="active" id="type-btn-timelog" onclick="setEntryType('timelog')">⏱ タイムログ（作業中）</button>
+        <button id="type-btn-daily" onclick="setEntryType('daily')">📝 デイリーレビュー（1日の振り返り）</button>
+      </div>
+
+      <div class="card">
+        <!-- 日時 -->
+        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <label class="form-label">日付</label>
+            <input type="text" id="f-date" placeholder="2026-07-02">
+          </div>
+          <div id="time-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label class="form-label">開始</label>
+              <input type="text" id="f-start" placeholder="09:00">
+            </div>
+            <div>
+              <label class="form-label">終了</label>
+              <input type="text" id="f-end" placeholder="11:00">
+            </div>
+          </div>
+        </div>
+
+        <!-- プロジェクト -->
+        <div class="form-row">
+          <label class="form-label">プロジェクト名</label>
+          <input type="text" id="f-project" placeholder="例：AX2026 視察リサーチ">
+        </div>
+
+        <!-- 業務内容 -->
+        <div class="form-row">
+          <label class="form-label" id="body-label">やったこと・学んだこと</label>
+          <textarea id="f-body" placeholder="例：MAPPA社のIP権利モデルを調査。自社IP保有とサードパーティライセンスの収益構造の違いを整理した。Rights & Licensing部門の設置が収益の安定化に寄与していることを確認。"></textarea>
+        </div>
+
+        <!-- コンサルフェーズタグ -->
+        <div class="form-row">
+          <label class="form-label">コンサルフェーズ</label>
+          <div class="tag-group" id="phase-tags">
+            <span class="tag-opt phase" onclick="toggleTag(this,'phase')">仮説構築</span>
+            <span class="tag-opt phase" onclick="toggleTag(this,'phase')">リサーチ・情報収集</span>
+            <span class="tag-opt phase" onclick="toggleTag(this,'phase')">インタビュー・ヒアリング</span>
+            <span class="tag-opt phase" onclick="toggleTag(this,'phase')">分析・示唆出し</span>
+            <span class="tag-opt phase" onclick="toggleTag(this,'phase')">資料作成・ストーリーライン</span>
+            <span class="tag-opt phase" onclick="toggleTag(this,'phase')">クライアント提案・報告</span>
+            <span class="tag-opt phase" onclick="toggleTag(this,'phase')">実行支援・PMO</span>
+            <span class="tag-opt phase" onclick="toggleTag(this,'phase')">レビュー・QA</span>
+          </div>
+        </div>
+
+        <!-- 業界テーマタグ -->
+        <div class="form-row">
+          <label class="form-label">業界・テーマ</label>
+          <div class="tag-group" id="industry-tags">
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">アニメ・IP制作</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">ゲーム</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">配信・プラットフォーム</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">マンガ・出版</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">グローバル戦略</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">ライセンス・権利</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">M&A・アライアンス</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">マーケティング</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">事業計画・財務</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">組織・HR</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">テクノロジー・DX</span>
+            <span class="tag-opt industry" onclick="toggleTag(this,'industry')">リサーチ・調査設計</span>
+          </div>
+        </div>
+
+        <!-- 気づき・課題 -->
+        <div class="form-row">
+          <label class="form-label">気づき・まだ身についていない点（任意）</label>
+          <textarea id="f-gap" placeholder="例：ライセンス契約の法的な条項の読み込みがまだ浅い。次回は実際の契約書サンプルを確認したい。" style="min-height:60px"></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="saveEntry()">記録を保存する →</button>
+      </div>
+    </div>
+
+    <!-- ★ ログ一覧 -->
+    <div class="page" id="page-history">
+      <div class="page-title">ログ一覧</div>
+      <div class="page-sub">過去の業務記録を確認・検索できます。</div>
+
+      <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="キーワードで検索…" oninput="renderHistory()">
+        <select id="filter-phase" onchange="renderHistory()">
+          <option value="">すべてのフェーズ</option>
+          <option>仮説構築</option>
+          <option>リサーチ・情報収集</option>
+          <option>インタビュー・ヒアリング</option>
+          <option>分析・示唆出し</option>
+          <option>資料作成・ストーリーライン</option>
+          <option>クライアント提案・報告</option>
+          <option>実行支援・PMO</option>
+          <option>レビュー・QA</option>
+        </select>
+        <select id="filter-industry" onchange="renderHistory()">
+          <option value="">すべてのテーマ</option>
+          <option>アニメ・IP制作</option>
+          <option>ゲーム</option>
+          <option>配信・プラットフォーム</option>
+          <option>マンガ・出版</option>
+          <option>グローバル戦略</option>
+          <option>ライセンス・権利</option>
+          <option>M&A・アライアンス</option>
+          <option>マーケティング</option>
+          <option>事業計画・財務</option>
+          <option>組織・HR</option>
+          <option>テクノロジー・DX</option>
+          <option>リサーチ・調査設計</option>
+        </select>
+      </div>
+
+      <div id="history-list"></div>
+    </div>
+
+    <!-- ★ スキルマップ -->
+    <div class="page" id="page-skill">
+      <div class="page-title">スキルマップ</div>
+      <div class="page-sub">タグの使用頻度から、身についているスキルの分布を可視化します。</div>
+
+      <div class="section-label">コンサルフェーズ別</div>
+      <div class="skill-grid" id="skill-phase-grid"></div>
+
+      <div class="section-label" style="margin-top:24px">業界・テーマ別</div>
+      <div class="skill-grid" id="skill-industry-grid"></div>
+    </div>
+
+    <!-- ★ 成長分析 -->
+    <div class="page" id="page-growth">
+      <div class="page-title">成長分析 &amp; 次のアクション</div>
+      <div class="page-sub">ログを分析して、得意になっていること・まだ足りないこと・次に挑戦すべきことを整理します。</div>
+
+      <div class="growth-section">
+        <div class="growth-box gain-box">
+          <div class="growth-title gain">✓ 身についてきたスキル</div>
+          <div id="gained-list"></div>
+        </div>
+        <div class="growth-box gap-box">
+          <div class="growth-title gap">△ まだ薄いスキル</div>
+          <div id="gap-list"></div>
+        </div>
+      </div>
+
+      <div class="section-label">AIによる成長サマリ &amp; 次のプロジェクト提案</div>
+      <div class="ai-box">
+        <div id="ai-output" class="ai-loading">「分析を実行する」ボタンを押すと、ログを解析してキャリア提言を生成します。</div>
+      </div>
+      <button class="btn-primary" onclick="runAnalysis()">🤖 AIで成長分析・次のPJ提案を生成する</button>
+    </div>
+
+    <!-- ★ 成果物から記録 -->
+    <div class="page" id="page-import-work">
+      <div class="page-title">成果物から記録する</div>
+      <div class="page-sub">Excel / CSV / Word / PDF をアップロードすると、AIが内容を読み取り、業務ログとスキルタグを自動生成します。</div>
+
+      <!-- ドロップゾーン -->
+      <div class="drop-zone" id="drop-zone"
+        ondragover="event.preventDefault();this.classList.add('drag-over')"
+        ondragleave="this.classList.remove('drag-over')"
+        ondrop="handleDrop(event)">
+        <div class="drop-icon">📎</div>
+        <div class="drop-msg">ファイルをドラッグ＆ドロップ</div>
+        <div class="drop-sub">または</div>
+        <button class="btn-primary" style="margin-top:8px" onclick="document.getElementById('work-file').click()">ファイルを選択する</button>
+        <input type="file" id="work-file" style="display:none"
+          accept=".xlsx,.xls,.csv,.docx,.pdf,.txt"
+          onchange="handleFileSelect(event)">
+        <div class="drop-types">対応形式：Excel (.xlsx/.xls) / CSV / Word (.docx) / PDF / テキスト</div>
+      </div>
+
+      <!-- プレビュー＆編集エリア -->
+      <div id="work-preview" style="display:none">
+        <div class="section-label" style="margin-top:24px">読み取り結果（編集可能）</div>
+
+        <div class="card">
+          <div class="work-file-info" id="work-file-info"></div>
+
+          <div class="form-row">
+            <label class="form-label">プロジェクト名</label>
+            <input type="text" id="wp-project">
+          </div>
+          <div class="form-row">
+            <label class="form-label">日付</label>
+            <input type="text" id="wp-date">
+          </div>
+          <div class="form-row">
+            <label class="form-label">AIが生成した業務内容（編集OK）</label>
+            <textarea id="wp-body" style="min-height:120px"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">気づき・まだ身についていない点</label>
+            <textarea id="wp-gap" style="min-height:60px"></textarea>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label">AIが推奨するコンサルフェーズタグ</label>
+            <div class="tag-group" id="wp-phase-tags">
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">仮説構築</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">リサーチ・情報収集</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">インタビュー・ヒアリング</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">分析・示唆出し</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">資料作成・ストーリーライン</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">クライアント提案・報告</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">実行支援・PMO</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">レビュー・QA</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">AIが推奨する業界・テーマタグ</label>
+            <div class="tag-group" id="wp-industry-tags">
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">アニメ・IP制作</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">ゲーム</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">配信・プラットフォーム</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">マンガ・出版</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">グローバル戦略</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">ライセンス・権利</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">M&amp;A・アライアンス</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">マーケティング</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">事業計画・財務</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">組織・HR</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">テクノロジー・DX</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">リサーチ・調査設計</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <button class="btn-primary" onclick="saveWorkEntry()">このログを保存する →</button>
+            <button class="btn-sm" onclick="resetWorkImport()">やり直す</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI処理中 -->
+      <div id="work-loading" style="display:none;text-align:center;padding:48px 24px">
+        <div style="font-size:32px;margin-bottom:12px">⏳</div>
+        <div style="font-size:14px;color:var(--ink-2)" id="work-loading-msg">ファイルを解析中…</div>
+      </div>
+    </div>
+
+    <!-- ★ 今日何した？ (v2) -->
+    <div class="page" id="page-talk">
+      <div class="page-title">今日何した？</div>
+      <div class="page-sub">言語化が苦手でも大丈夫。AIが引き出してくれます。まずモードを選んでください。</div>
+
+      <!-- モード選択 -->
+      <div id="talk-mode-select">
+        <div class="mode-grid">
+          <div class="mode-card" onclick="startTalkMode('quick')">
+            <div class="mode-icon">⚡</div>
+            <div class="mode-name">5分モード</div>
+            <div class="mode-desc">質問3つに答えるだけ。<br>忙しい日の素早い記録に。</div>
+          </div>
+          <div class="mode-card" onclick="startTalkMode('deep')">
+            <div class="mode-icon">🔍</div>
+            <div class="mode-name">深掘りモード</div>
+            <div class="mode-desc">「なぜやった？」「誰のため？」を<br>対話しながら言語化する。</div>
+          </div>
+          <div class="mode-card" onclick="startTalkMode('vocab')">
+            <div class="mode-icon">📖</div>
+            <div class="mode-name">用語変換モード</div>
+            <div class="mode-desc">作業を話すと、コンサル用語・<br>ビジネス表現に変換してくれる。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 会話エリア（モード選択後に表示） -->
+      <div id="talk-chat-area" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div id="talk-mode-badge" class="mode-badge"></div>
+          <button class="btn-sm" onclick="resetTalk()">← モード選択に戻る</button>
+        </div>
+
+        <div class="talk-window" id="talk-window"></div>
+
+        <!-- クイック選択肢（AIが出す場合） -->
+        <div id="talk-choices" style="display:none;margin:8px 0">
+          <div class="choice-list" id="talk-choice-list"></div>
+        </div>
+
+        <div class="talk-input-wrap">
+          <textarea class="talk-input" id="talk-input"
+            placeholder="ここに入力（Enterで送信 / Shift+Enterで改行）"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTalk()}"
+          ></textarea>
+          <button class="talk-send" onclick="sendTalk()" id="talk-send-btn">送る</button>
+        </div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:6px">Shift+Enterで改行 / Enterで送信</div>
+      </div>
+
+      <!-- 言語化結果プレビュー -->
+      <div id="talk-preview" style="display:none;margin-top:24px">
+        <div class="section-label">言語化した結果（編集OK）</div>
+
+        <!-- 用語変換パネル（用語変換モードのみ） -->
+        <div id="vocab-panel" style="display:none;margin-bottom:16px">
+          <div class="vocab-title">📖 用語変換表</div>
+          <div id="vocab-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="form-row">
+            <label class="form-label">プロジェクト名</label>
+            <input type="text" id="tp-project">
+          </div>
+          <div class="form-row">
+            <label class="form-label">日付</label>
+            <input type="text" id="tp-date">
+          </div>
+          <div class="form-row">
+            <label class="form-label">言語化された業務内容</label>
+            <textarea id="tp-body" style="min-height:100px"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">身についたスキル</label>
+            <textarea id="tp-skill" style="min-height:60px"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">まだ身についていない・次に深めるべきこと</label>
+            <textarea id="tp-gap" style="min-height:60px"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">コンサルフェーズ</label>
+            <div class="tag-group" id="tp-phase-tags">
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">仮説構築</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">リサーチ・情報収集</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">インタビュー・ヒアリング</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">分析・示唆出し</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">資料作成・ストーリーライン</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">クライアント提案・報告</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">実行支援・PMO</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">レビュー・QA</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">業界・テーマ</label>
+            <div class="tag-group" id="tp-industry-tags">
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">アニメ・IP制作</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">ゲーム</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">配信・プラットフォーム</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">マンガ・出版</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">グローバル戦略</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">ライセンス・権利</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">M&amp;A・アライアンス</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">マーケティング</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">事業計画・財務</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">組織・HR</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">テクノロジー・DX</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">リサーチ・調査設計</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn-primary" onclick="saveTalkEntry()">このログを保存する →</button>
+            <button class="btn-sm" onclick="continueTalk()">もっと詳しく話す</button>
+            <button class="btn-sm" onclick="resetTalk()">最初からやり直す</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ★ Claude会話から記録 -->
+    <div class="page" id="page-claude-import">
+      <div class="page-title">Claude会話から記録する</div>
+      <div class="page-sub">Claude.aiの会話エクスポート（JSON/JSONL）を読み込み、AIが業務ログを自動生成します。</div>
+
+      <!-- エクスポート手順 -->
+      <div class="how-to-box">
+        <div class="how-to-title">📥 エクスポートの手順（Claude.ai）</div>
+        <div class="how-to-steps">
+          <div class="how-to-step"><span class="step-num">1</span>Claude.ai の左下アイコン → <strong>Settings</strong> を開く</div>
+          <div class="how-to-step"><span class="step-num">2</span><strong>Privacy → Export Data</strong> をクリック</div>
+          <div class="how-to-step"><span class="step-num">3</span>数分でメールが届く → ZIPをダウンロード・展開</div>
+          <div class="how-to-step"><span class="step-num">4</span>中の <strong>conversations.json</strong> または <strong>conversations.jsonl</strong> を下にアップロード</div>
+        </div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:8px">※ブラウザ拡張（AI Chat Exporter等）でも個別会話をJSONエクスポートできます</div>
+      </div>
+
+      <!-- ファイル読み込み -->
+      <div id="ci-drop-zone" class="drop-zone"
+        ondragover="event.preventDefault();this.classList.add('drag-over')"
+        ondragleave="this.classList.remove('drag-over')"
+        ondrop="handleClaudeDrop(event)">
+        <div class="drop-icon">🤖</div>
+        <div class="drop-msg">conversations.json / conversations.jsonl をドロップ</div>
+        <div class="drop-sub">または</div>
+        <button class="btn-primary" style="margin-top:8px" onclick="document.getElementById('ci-file').click()">ファイルを選択する</button>
+        <input type="file" id="ci-file" style="display:none" accept=".json,.jsonl" onchange="handleClaudeFileSelect(event)">
+        <div class="drop-types">対応形式：conversations.json（全エクスポート）/ conversations.jsonl / 個別会話JSON</div>
+      </div>
+
+      <!-- 会話一覧 -->
+      <div id="ci-list-area" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px">
+          <div class="section-label" style="margin:0;border:none">読み込んだ会話（分析したいものを選択）</div>
+          <button class="btn-sm" onclick="resetClaudeImport()">← 最初に戻る</button>
+        </div>
+        <div style="margin-bottom:12px;display:flex;gap:8px">
+          <input type="text" id="ci-search" placeholder="会話名・内容で絞り込み…" oninput="renderConvList()" style="flex:1">
+        </div>
+        <div id="ci-conv-list"></div>
+        <div id="ci-pagination" style="display:flex;gap:8px;margin-top:12px;justify-content:center"></div>
+      </div>
+
+      <!-- AI分析中 -->
+      <div id="ci-loading" style="display:none;text-align:center;padding:48px 24px">
+        <div style="font-size:32px;margin-bottom:12px">🤖</div>
+        <div style="font-size:14px;color:var(--ink-2)" id="ci-loading-msg">会話を解析中…</div>
+      </div>
+
+      <!-- 分析結果プレビュー -->
+      <div id="ci-preview" style="display:none;margin-top:20px">
+        <div class="section-label">AIが生成した業務ログ（編集OK）</div>
+        <div class="card">
+          <div class="form-row">
+            <label class="form-label">プロジェクト名</label>
+            <input type="text" id="ci-project">
+          </div>
+          <div class="form-row">
+            <label class="form-label">日付</label>
+            <input type="text" id="ci-date">
+          </div>
+          <div class="form-row">
+            <label class="form-label">業務内容（AIが言語化）</label>
+            <textarea id="ci-body" style="min-height:110px"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">身についたスキル</label>
+            <textarea id="ci-skill" style="min-height:60px"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">まだ身についていない・次に深めるべきこと</label>
+            <textarea id="ci-gap" style="min-height:60px"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">コンサルフェーズ</label>
+            <div class="tag-group" id="ci-phase-tags">
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">仮説構築</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">リサーチ・情報収集</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">インタビュー・ヒアリング</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">分析・示唆出し</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">資料作成・ストーリーライン</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">クライアント提案・報告</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">実行支援・PMO</span>
+              <span class="tag-opt phase" onclick="toggleTag(this,'phase')">レビュー・QA</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">業界・テーマ</label>
+            <div class="tag-group" id="ci-industry-tags">
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">アニメ・IP制作</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">ゲーム</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">配信・プラットフォーム</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">マンガ・出版</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">グローバル戦略</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">ライセンス・権利</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">M&amp;A・アライアンス</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">マーケティング</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">事業計画・財務</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">組織・HR</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">テクノロジー・DX</span>
+              <span class="tag-opt industry" onclick="toggleTag(this,'industry')">リサーチ・調査設計</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn-primary" onclick="saveClaudeEntry()">このログを保存する →</button>
+            <button class="btn-sm" onclick="backToConvList()">← 会話一覧に戻る</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ────────────────────────────────────────────
+// State & Storage
+// ────────────────────────────────────────────
+let logs = [];
+let entryType = 'timelog';
+
+async function loadLogs() {
+  try {
+    const raw = localStorage.getItem('consultant_logs');
+    if (raw) logs = JSON.parse(raw);
+  } catch(e) { logs = []; }
+  updateKPIs();
+}
+
+async function saveLogs() {
+  try {
+    localStorage.setItem('consultant_logs', JSON.stringify(logs));
+  } catch(e) { showToast('保存に失敗しました'); }
+}
+
+// ────────────────────────────────────────────
+// UI helpers
+// ────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'skill')   renderSkillMap();
+  if (id === 'growth')  renderGrowth();
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function setEntryType(type) {
+  entryType = type;
+  document.getElementById('type-btn-timelog').classList.toggle('active', type === 'timelog');
+  document.getElementById('type-btn-daily').classList.toggle('active', type === 'daily');
+  document.getElementById('time-fields').style.display = type === 'timelog' ? 'grid' : 'none';
+  document.getElementById('body-label').textContent = type === 'daily'
+    ? '今日1日でやったこと・学んだこと（まとめ）'
+    : 'やったこと・学んだこと';
+}
+
+function toggleTag(el, kind) {
+  el.classList.toggle('selected');
+}
+
+function getSelectedTags(containerId) {
+  return [...document.querySelectorAll(`#${containerId} .tag-opt.selected`)].map(e => e.textContent);
+}
+
+function resetForm() {
+  document.getElementById('f-body').value = '';
+  document.getElementById('f-gap').value = '';
+  document.getElementById('f-project').value = '';
+  document.getElementById('f-start').value = '';
+  document.getElementById('f-end').value = '';
+  document.querySelectorAll('.tag-opt').forEach(t => t.classList.remove('selected'));
+}
+
+// ────────────────────────────────────────────
+// Save entry
+// ────────────────────────────────────────────
+async function saveEntry() {
+  const body = document.getElementById('f-body').value.trim();
+  if (!body) { showToast('内容を入力してください'); return; }
+
+  const entry = {
+    id: Date.now(),
+    type: entryType,
+    date: document.getElementById('f-date').value || today(),
+    start: document.getElementById('f-start').value,
+    end: document.getElementById('f-end').value,
+    project: document.getElementById('f-project').value.trim(),
+    body,
+    gap: document.getElementById('f-gap').value.trim(),
+    phaseTags: getSelectedTags('phase-tags'),
+    industryTags: getSelectedTags('industry-tags'),
+  };
+
+  logs.unshift(entry);
+  await saveLogs();
+  updateKPIs();
+  resetForm();
+  showToast('記録を保存しました ✓');
+}
+
+function today() {
+  return new Date().toISOString().slice(0,10);
+}
+
+// ────────────────────────────────────────────
+// KPIs
+// ────────────────────────────────────────────
+function updateKPIs() {
+  const weekAgo = Date.now() - 7*24*3600*1000;
+  const weekLogs = logs.filter(l => l.id > weekAgo);
+  document.getElementById('kpi-total').textContent = weekLogs.length;
+
+  const skills = new Set();
+  logs.forEach(l => { [...l.phaseTags, ...l.industryTags].forEach(t => skills.add(t)); });
+  document.getElementById('kpi-skills').textContent = skills.size;
+}
+
+// ────────────────────────────────────────────
+// History
+// ────────────────────────────────────────────
+function renderHistory() {
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  const ph = document.getElementById('filter-phase').value;
+  const ind = document.getElementById('filter-industry').value;
+
+  let filtered = logs.filter(l => {
+    if (q && !l.body.toLowerCase().includes(q) && !l.project.toLowerCase().includes(q)) return false;
+    if (ph && !l.phaseTags.includes(ph)) return false;
+    if (ind && !l.industryTags.includes(ind)) return false;
+    return true;
+  });
+
+  const el = document.getElementById('history-list');
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-msg">ログがありません。まず記録してみましょう。</div></div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(l => `
+    <div class="log-entry" id="entry-${l.id}">
+      <div class="log-actions">
+        <button class="btn-sm btn-danger" onclick="deleteEntry(${l.id})">削除</button>
+      </div>
+      <div class="log-meta">
+        <span class="log-date">${l.date}${l.start ? ' ' + l.start + (l.end ? '–' + l.end : '') : ''}</span>
+        <span class="log-type-badge ${l.type === 'timelog' ? 'badge-timelog' : 'badge-daily'}">${l.type === 'timelog' ? 'タイムログ' : 'デイリー'}</span>
+        ${l.project ? `<span style="font-size:12px;font-weight:600;color:var(--ink-2)">${esc(l.project)}</span>` : ''}
+      </div>
+      <div class="log-body">${esc(l.body)}</div>
+      ${l.gap ? `<div style="font-size:12px;color:var(--gap);margin-bottom:8px;padding:6px 10px;background:var(--gap-light);border-radius:5px">△ ${esc(l.gap)}</div>` : ''}
+      <div class="log-tags">
+        ${l.phaseTags.map(t => `<span class="log-tag phase">${esc(t)}</span>`).join('')}
+        ${l.industryTags.map(t => `<span class="log-tag industry">${esc(t)}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function deleteEntry(id) {
+  logs = logs.filter(l => l.id !== id);
+  await saveLogs();
+  updateKPIs();
+  renderHistory();
+  showToast('削除しました');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ────────────────────────────────────────────
+// Skill map
+// ────────────────────────────────────────────
+function countTags(key) {
+  const counts = {};
+  logs.forEach(l => {
+    (l[key] || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+  });
+  return counts;
+}
+
+function renderSkillGrid(containerId, counts, maxCount) {
+  const el = document.getElementById(containerId);
+  const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  if (!entries.length) {
+    el.innerHTML = '<div style="color:var(--ink-3);font-size:13px">まだログがありません</div>';
+    return;
+  }
+  el.innerHTML = entries.map(([name, count]) => `
+    <div class="skill-card ${count >= 3 ? 'gain' : ''}">
+      <div class="skill-name">${esc(name)}</div>
+      <div class="skill-bar-wrap">
+        <div class="skill-bar" style="width:${Math.round(count/maxCount*100)}%"></div>
+      </div>
+      <div class="skill-count">${count} 件のログ</div>
+    </div>
+  `).join('');
+}
+
+function renderSkillMap() {
+  const ph = countTags('phaseTags');
+  const ind = countTags('industryTags');
+  const maxP = Math.max(1, ...Object.values(ph));
+  const maxI = Math.max(1, ...Object.values(ind));
+  renderSkillGrid('skill-phase-grid', ph, maxP);
+  renderSkillGrid('skill-industry-grid', ind, maxI);
+}
+
+// ────────────────────────────────────────────
+// Growth analysis
+// ────────────────────────────────────────────
+function renderGrowth() {
+  const phCounts = countTags('phaseTags');
+  const indCounts = countTags('industryTags');
+  const allPhases = ['仮説構築','リサーチ・情報収集','インタビュー・ヒアリング','分析・示唆出し','資料作成・ストーリーライン','クライアント提案・報告','実行支援・PMO','レビュー・QA'];
+  const allIndustries = ['アニメ・IP制作','ゲーム','配信・プラットフォーム','マンガ・出版','グローバル戦略','ライセンス・権利','M&A・アライアンス','マーケティング','事業計画・財務','組織・HR','テクノロジー・DX','リサーチ・調査設計'];
+
+  // Gained: count >= 2
+  const gainedEl = document.getElementById('gained-list');
+  const gained = Object.entries({...phCounts,...indCounts}).filter(([,v])=>v>=2).sort((a,b)=>b[1]-a[1]);
+  gainedEl.innerHTML = gained.length
+    ? gained.map(([name,count]) => `<div class="growth-item">${esc(name)} <span class="growth-count">${count}件</span></div>`).join('')
+    : '<div style="color:var(--ink-3);font-size:13px;padding:8px 0">まだ積み上がったスキルがありません。記録を続けましょう。</div>';
+
+  // Gaps: logged tags with count < 2 + never-logged
+  const gapEl = document.getElementById('gap-list');
+  const neverLogged = [...allPhases, ...allIndustries].filter(t => !phCounts[t] && !indCounts[t]);
+  const thinLogged = Object.entries({...phCounts,...indCounts}).filter(([,v])=>v===1).map(([n])=>n);
+  const gaps = [...thinLogged, ...neverLogged.slice(0,6)];
+  gapEl.innerHTML = gaps.length
+    ? gaps.slice(0,8).map(name => `<div class="growth-item">${esc(name)} <span class="growth-count">未習得</span></div>`).join('')
+    : '<div style="color:var(--ink-3);font-size:13px;padding:8px 0">すべてのフェーズを経験済みです！</div>';
+}
+
+// ────────────────────────────────────────────
+// AI analysis
+// ────────────────────────────────────────────
+async function runAnalysis() {
+  if (!logs.length) { showToast('ログが0件です。まず記録してください。'); return; }
+
+  const out = document.getElementById('ai-output');
+  out.className = 'ai-loading';
+  out.textContent = '分析中… (10〜20秒ほどかかります)';
+
+  const phCounts = countTags('phaseTags');
+  const indCounts = countTags('industryTags');
+  const gapTexts = logs.filter(l=>l.gap).map(l=>l.gap).slice(0,10);
+  const projectList = [...new Set(logs.map(l=>l.project).filter(Boolean))].slice(0,5);
+
+  const prompt = `あなたはコンサルタントのキャリアアドバイザーです。
+以下は私の直近の業務ログの集計データです。
+
+【コンサルフェーズ別ログ件数】
+${Object.entries(phCounts).map(([k,v])=>`・${k}: ${v}件`).join('\n') || 'なし'}
+
+【業界・テーマ別ログ件数】
+${Object.entries(indCounts).map(([k,v])=>`・${k}: ${v}件`).join('\n') || 'なし'}
+
+【課題・ギャップのメモ（抜粋）】
+${gapTexts.map(t=>`・${t}`).join('\n') || 'なし'}
+
+【関わったプロジェクト】
+${projectList.join('、') || 'なし'}
+
+以下の4点について、具体的かつ実践的に日本語で回答してください（合計400字以内）：
+
+1. 【現在身についているスキル】頻度の高いフェーズ・テーマから判断して2〜3点
+2. 【このまま続けると身につかないリスク】ログが少ないフェーズ・テーマを踏まえて1〜2点
+3. 【次に挑戦すべきスキル】具体的に1〜2点
+4. 【参画すべきプロジェクトタイプ】上記を踏まえた具体的な案件タイプを1〜2つ
+
+簡潔・箇条書きで答えてください。`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('') || 'エラーが発生しました。';
+    out.className = 'ai-result';
+    out.innerHTML = text.replace(/【(.*?)】/g, '<strong>【$1】</strong>');
+  } catch(e) {
+    out.className = 'ai-result';
+    out.textContent = 'エラーが発生しました。しばらくしてから再試行してください。';
+  }
+}
+
+// ────────────────────────────────────────────
+// 「今日何した？」3モード対応版
+// ────────────────────────────────────────────
+let talkHistory = [];
+let talkMode = '';
+
+const PHASE_LIST = '仮説構築 / リサーチ・情報収集 / インタビュー・ヒアリング / 分析・示唆出し / 資料作成・ストーリーライン / クライアント提案・報告 / 実行支援・PMO / レビュー・QA';
+const IND_LIST   = 'アニメ・IP制作 / ゲーム / 配信・プラットフォーム / マンガ・出版 / グローバル戦略 / ライセンス・権利 / M&A・アライアンス / マーケティング / 事業計画・財務 / 組織・HR / テクノロジー・DX / リサーチ・調査設計';
+
+// ── モード別システムプロンプト ──
+function getSystemPrompt(mode) {
+  const base = `あなたはコンサルタントのキャリア記録を手伝うアシスタントです。
+十分な情報が得られたら必ず「RESULT_JSON:」のあとに以下のJSONのみを出力してください（説明文不要）：
+{
+  "project": "プロジェクト名（20文字以内）",
+  "body": "コンサル業務として言語化した業務内容（150文字以内、具体的な動詞で）",
+  "skill": "この作業で身についているスキル（60文字以内）",
+  "gap": "この作業だけでは身につかないこと（60文字以内）",
+  "phaseTags": [${PHASE_LIST} から1〜3個],
+  "industryTags": [${IND_LIST} から1〜3個],
+  "aiComment": "ユーザーへの励ましの一言（40文字以内）",
+  "vocabMap": [{"before":"日常語","after":"コンサル表現"}]
+}`;
+
+  if (mode === 'quick') return `${base}
+
+【5分モード】
+質問は最大3つまで。シンプルに聞く。
+Q1: 今日何をしましたか？（自由に）
+→ 答えをもらったら Q2: それは誰のためでしたか？
+→ Q3: 何か気になったことや困ったことは？
+3問終わったら即RESULT_JSONを出力する。`;
+
+  if (mode === 'deep') return `${base}
+
+【深掘りモード】
+以下の順で丁寧に引き出す。1回に1つだけ質問する。
+1. 「今日の作業を教えてください」
+2. 「なぜその作業が必要だったのですか？」
+3. 「その作業は誰のためですか？クライアント？社内？」
+4. 「作業した結果、何が変わりましたか？」
+5. 「難しかった点はありましたか？」
+5問すべて終わったらRESULT_JSONを出力する。`;
+
+  if (mode === 'vocab') return `${base}
+
+【用語変換モード】
+ユーザーが話した日常語・作業語をビジネス/コンサル表現に変換することを重視する。
+Q1: 今日どんな作業をしましたか？
+Q2: 細かい内容を1つ教えてください
+→ 2問終わったらRESULT_JSONを出力。
+vocabMapには必ず3〜6個の変換ペアを含める。例：
+[{"before":"エクセルで集計した","after":"定量データの集計・分析による現状把握"},
+ {"before":"会議に出た","after":"ステークホルダーとの合意形成プロセスへの参加"}]`;
+
+  return base;
+}
+
+function startTalkMode(mode) {
+  talkMode = mode;
+  talkHistory = [];
+
+  document.getElementById('talk-mode-select').style.display = 'none';
+  document.getElementById('talk-chat-area').style.display = 'block';
+  document.getElementById('talk-preview').style.display = 'none';
+
+  const badge = document.getElementById('talk-mode-badge');
+  const labels = { quick: '⚡ 5分モード', deep: '🔍 深掘りモード', vocab: '📖 用語変換モード' };
+  badge.textContent = labels[mode] || '';
+  badge.className = `mode-badge ${mode}`;
+
+  const win = document.getElementById('talk-window');
+  win.innerHTML = '';
+
+  const opens = {
+    quick: '今日の作業を教えてください。どんなことをしましたか？',
+    deep:  '今日の作業を聞かせてください。どんなことをしましたか？（なるべく具体的に）',
+    vocab: '今日どんな作業をしましたか？日常的な言葉でOKです。',
+  };
+  addBubble('ai', opens[mode]);
+  talkHistory.push({ role: 'assistant', content: opens[mode] });
+  document.getElementById('talk-input').focus();
+}
+
+function addBubble(role, text, isTyping = false) {
+  const win = document.getElementById('talk-window');
+  const div = document.createElement('div');
+  div.className = `talk-bubble ${role}`;
+  const av = document.createElement('div');
+  av.className = 'bubble-avatar';
+  av.textContent = role === 'ai' ? '🤖' : '👤';
+  const bub = document.createElement('div');
+  bub.className = 'bubble-text';
+  if (isTyping) {
+    bub.innerHTML = '<div class="typing-dot"><span></span><span></span><span></span></div>';
+    div.id = 'typing-indicator';
+  } else {
+    bub.innerHTML = text.replace(/\n/g, '<br>');
+  }
+  div.appendChild(av);
+  div.appendChild(bub);
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+  return div;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+function showChoices(choices) {
+  const wrap = document.getElementById('talk-choices');
+  const list = document.getElementById('talk-choice-list');
+  if (!choices || !choices.length) { wrap.style.display = 'none'; return; }
+  list.innerHTML = choices.map(c =>
+    `<button class="choice-btn" onclick="selectChoice('${c.replace(/'/g,"\\'")}')">` + c + '</button>'
+  ).join('');
+  wrap.style.display = 'block';
+}
+
+function selectChoice(text) {
+  document.getElementById('talk-input').value = text;
+  document.getElementById('talk-choices').style.display = 'none';
+  sendTalk();
+}
+
+async function sendTalk() {
+  const input = document.getElementById('talk-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  addBubble('user', text);
+  talkHistory.push({ role: 'user', content: text });
+  input.value = '';
+  document.getElementById('talk-choices').style.display = 'none';
+
+  const btn = document.getElementById('talk-send-btn');
+  btn.disabled = true;
+  addBubble('ai', '', true);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 900,
+        system: getSystemPrompt(talkMode),
+        messages: talkHistory.slice(-10)
+      })
+    });
+    const data = await res.json();
+    const rawText = data.content?.map(c => c.text || '').join('') || '';
+    removeTyping();
+
+    if (rawText.includes('RESULT_JSON:')) {
+      const parts = rawText.split('RESULT_JSON:');
+      const beforeJson = parts[0].trim();
+      if (beforeJson) {
+        addBubble('ai', beforeJson);
+        talkHistory.push({ role: 'assistant', content: beforeJson });
+      }
+      try {
+        const clean = parts[1].replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(clean);
+        showTalkPreview(parsed);
+      } catch(e) {
+        addBubble('ai', 'もう少し詳しく教えてもらえますか？');
+      }
+    } else {
+      addBubble('ai', rawText);
+      talkHistory.push({ role: 'assistant', content: rawText });
+
+      // 5分モードでは選択肢を提示
+      if (talkMode === 'quick' && talkHistory.filter(m => m.role === 'user').length === 0) {
+        showChoices(['資料作成', '分析・集計', '会議・打ち合わせ', 'メール・連絡対応', 'リサーチ・調査', 'クライアント対応']);
+      }
+    }
+  } catch(e) {
+    removeTyping();
+    addBubble('ai', 'エラーが発生しました。もう一度お試しください。');
+  }
+
+  btn.disabled = false;
+  document.getElementById('talk-input').focus();
+}
+
+function showTalkPreview(parsed) {
+  document.getElementById('tp-project').value = parsed.project || '';
+  document.getElementById('tp-date').value = today();
+  document.getElementById('tp-body').value = parsed.body || '';
+  document.getElementById('tp-skill').value = parsed.skill || '';
+  document.getElementById('tp-gap').value = parsed.gap || '';
+
+  document.querySelectorAll('#tp-phase-tags .tag-opt').forEach(el => {
+    el.classList.toggle('selected', (parsed.phaseTags || []).includes(el.textContent.trim()));
+  });
+  document.querySelectorAll('#tp-industry-tags .tag-opt').forEach(el => {
+    el.classList.toggle('selected', (parsed.industryTags || []).includes(el.textContent.trim()));
+  });
+
+  // 用語変換パネル
+  const vocabPanel = document.getElementById('vocab-panel');
+  if (talkMode === 'vocab' && parsed.vocabMap && parsed.vocabMap.length) {
+    document.getElementById('vocab-list').innerHTML = parsed.vocabMap.map(v =>
+      `<div class="vocab-row">
+        <div class="vocab-before">${v.before}</div>
+        <div class="vocab-arrow">→</div>
+        <div class="vocab-after">${v.after}</div>
+      </div>`
+    ).join('');
+    vocabPanel.style.display = 'block';
+  } else {
+    vocabPanel.style.display = 'none';
+  }
+
+  if (parsed.aiComment) {
+    addBubble('ai', `✅ 整理しました！\n\n💡 ${parsed.aiComment}\n\n下の結果を確認・編集して保存してください。`);
+  }
+
+  document.getElementById('talk-preview').style.display = 'block';
+  document.getElementById('talk-preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function saveTalkEntry() {
+  const body = document.getElementById('tp-body').value.trim();
+  if (!body) { showToast('内容を入力してください'); return; }
+  const skill = document.getElementById('tp-skill').value.trim();
+  const fullBody = skill ? `${body}\n\n【身についたスキル】${skill}` : body;
+  const entry = {
+    id: Date.now(),
+    type: 'daily',
+    date: document.getElementById('tp-date').value || today(),
+    start: '', end: '',
+    project: document.getElementById('tp-project').value.trim(),
+    body: fullBody,
+    gap: document.getElementById('tp-gap').value.trim(),
+    phaseTags: [...document.querySelectorAll('#tp-phase-tags .tag-opt.selected')].map(e => e.textContent.trim()),
+    industryTags: [...document.querySelectorAll('#tp-industry-tags .tag-opt.selected')].map(e => e.textContent.trim()),
+    source: 'talk-' + talkMode,
+  };
+  logs.unshift(entry);
+  await saveLogs();
+  updateKPIs();
+  showToast('ログを保存しました ✓');
+  resetTalk();
+  showPage('history');
+}
+
+function continueTalk() {
+  document.getElementById('talk-preview').style.display = 'none';
+  document.getElementById('talk-input').focus();
+  addBubble('ai', 'もう少し聞かせてください。追加したいことはありますか？');
+}
+
+function resetTalk() {
+  talkMode = '';
+  talkHistory = [];
+  document.getElementById('talk-mode-select').style.display = 'block';
+  document.getElementById('talk-chat-area').style.display = 'none';
+  document.getElementById('talk-preview').style.display = 'none';
+  document.getElementById('talk-choices').style.display = 'none';
+  if (document.getElementById('talk-window')) {
+    document.getElementById('talk-window').innerHTML = '';
+  }
+}
+
+// ────────────────────────────────────────────
+// Claude会話インポート機能
+// ────────────────────────────────────────────
+let claudeConversations = []; // パースした会話リスト
+let ciPage = 0;
+const CI_PER_PAGE = 15;
+
+function handleClaudeDrop(event) {
+  event.preventDefault();
+  document.getElementById('ci-drop-zone').classList.remove('drag-over');
+  const file = event.dataTransfer.files[0];
+  if (file) parseClaudeFile(file);
+}
+function handleClaudeFileSelect(event) {
+  const file = event.target.files[0];
+  if (file) parseClaudeFile(file);
+  event.target.value = '';
+}
+
+async function parseClaudeFile(file) {
+  document.getElementById('ci-drop-zone').style.display = 'none';
+  document.getElementById('ci-loading').style.display = 'block';
+  document.getElementById('ci-loading-msg').textContent = 'ファイルを解析中…';
+
+  try {
+    const text = await file.text();
+    let convs = [];
+
+    // ── JSONL（1行1オブジェクト）か JSON 配列かを判定 ──
+    const trimmed = text.trim();
+    if (trimmed.startsWith('[')) {
+      // conversations.json（JSON配列）
+      const arr = JSON.parse(trimmed);
+      convs = arr.map(normalizeConv).filter(Boolean);
+    } else if (trimmed.startsWith('{')) {
+      // 単一会話JSON
+      const single = normalizeConv(JSON.parse(trimmed));
+      if (single) convs = [single];
+    } else {
+      // JSONL（1行1オブジェクト）
+      const lines = trimmed.split('\n').filter(l => l.trim());
+      convs = lines.map(l => { try { return normalizeConv(JSON.parse(l)); } catch(e){ return null; }}).filter(Boolean);
+    }
+
+    if (!convs.length) {
+      showToast('会話データが見つかりませんでした');
+      resetClaudeImport();
+      return;
+    }
+
+    // 日付降順でソート
+    convs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    claudeConversations = convs;
+    ciPage = 0;
+
+    document.getElementById('ci-loading').style.display = 'none';
+    document.getElementById('ci-list-area').style.display = 'block';
+    renderConvList();
+    showToast(`${convs.length} 件の会話を読み込みました`);
+
+  } catch(e) {
+    showToast('ファイルの解析に失敗しました: ' + e.message);
+    resetClaudeImport();
+  }
+}
+
+// 各種フォーマットを統一形式に変換
+function normalizeConv(raw) {
+  if (!raw) return null;
+
+  // Claude.ai 公式エクスポート形式
+  if (raw.chat_messages || raw.uuid) {
+    const msgs = (raw.chat_messages || []).map(m => ({
+      role: m.sender === 'human' ? 'user' : 'assistant',
+      text: (m.text || (m.content || []).map(c => c.text||'').join('') || '').slice(0, 800)
+    })).filter(m => m.text);
+    return {
+      id: raw.uuid || String(Date.now() + Math.random()),
+      name: raw.name || '無題の会話',
+      created_at: raw.created_at || new Date().toISOString(),
+      messages: msgs
+    };
+  }
+
+  // AI Toolbox / ブラウザ拡張 形式
+  if (raw.messages && Array.isArray(raw.messages)) {
+    const msgs = raw.messages.map(m => ({
+      role: m.role || (m.sender === 'human' ? 'user' : 'assistant'),
+      text: (m.content || m.text || '').slice(0, 800)
+    })).filter(m => m.text);
+    return {
+      id: raw.id || String(Date.now() + Math.random()),
+      name: raw.title || raw.name || '無題の会話',
+      created_at: raw.created_at || raw.timestamp || new Date().toISOString(),
+      messages: msgs
+    };
+  }
+
+  return null;
+}
+
+function renderConvList() {
+  const q = (document.getElementById('ci-search').value || '').toLowerCase();
+  const filtered = claudeConversations.filter(c =>
+    !q || c.name.toLowerCase().includes(q) ||
+    c.messages.some(m => m.text.toLowerCase().includes(q))
+  );
+
+  const total = filtered.length;
+  const start = ciPage * CI_PER_PAGE;
+  const page  = filtered.slice(start, start + CI_PER_PAGE);
+
+  const listEl = document.getElementById('ci-conv-list');
+  if (!page.length) {
+    listEl.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-msg">該当する会話がありません</div></div>';
+    document.getElementById('ci-pagination').innerHTML = '';
+    return;
+  }
+
+  listEl.innerHTML = page.map(c => {
+    const date = c.created_at ? c.created_at.slice(0, 10) : '';
+    const preview = c.messages.find(m => m.role === 'user')?.text?.slice(0, 80) || '';
+    const msgCount = c.messages.length;
+    return `<div class="conv-card">
+      <div class="conv-info">
+        <div class="conv-name">${esc(c.name)}</div>
+        <div class="conv-meta">${date}　${msgCount} メッセージ</div>
+        ${preview ? `<div class="conv-preview">${esc(preview)}…</div>` : ''}
+      </div>
+      <button class="conv-btn" onclick="analyzeClaudeConv('${esc(c.id)}')">AIで分析 →</button>
+    </div>`;
+  }).join('');
+
+  // ページネーション
+  const totalPages = Math.ceil(total / CI_PER_PAGE);
+  const pag = document.getElementById('ci-pagination');
+  if (totalPages <= 1) { pag.innerHTML = ''; return; }
+  pag.innerHTML = Array.from({length: totalPages}, (_, i) =>
+    `<button class="btn-sm ${i === ciPage ? 'active' : ''}" onclick="ciPage=${i};renderConvList()">${i+1}</button>`
+  ).join('');
+}
+
+async function analyzeClaudeConv(convId) {
+  const conv = claudeConversations.find(c => c.id === convId);
+  if (!conv) return;
+
+  document.getElementById('ci-list-area').style.display = 'none';
+  document.getElementById('ci-loading').style.display = 'block';
+  document.getElementById('ci-loading-msg').textContent = `「${conv.name}」を分析中…（10〜20秒）`;
+
+  // 会話テキストを要約（最大2000文字）
+  const convText = conv.messages.map(m =>
+    `[${m.role === 'user' ? '私' : 'Claude'}] ${m.text}`
+  ).join('\n').slice(0, 2000);
+
+  const prompt = `あなたはコンサルタントのキャリア記録アシスタントです。
+以下はClaudeとの会話ログです。この会話を通じて「私」が行った業務を分析し、
+JSON形式のみで返答してください（前後の説明文・マークダウン不要）：
+
+---
+${convText}
+---
+
+{
+  "project": "この会話のプロジェクト名・テーマ（20文字以内）",
+  "body": "コンサル業務として言語化した業務内容（150文字以内、「〜をリサーチした」「〜を分析した」等の具体的な動詞で）",
+  "skill": "この会話を通じて身についたスキル・知識（60文字以内）",
+  "gap": "この会話だけでは身につかないこと・次に深めるべきこと（60文字以内）",
+  "phaseTags": ["仮説構築 / リサーチ・情報収集 / インタビュー・ヒアリング / 分析・示唆出し / 資料作成・ストーリーライン / クライアント提案・報告 / 実行支援・PMO / レビュー・QA から1〜3個"],
+  "industryTags": ["アニメ・IP制作 / ゲーム / 配信・プラットフォーム / マンガ・出版 / グローバル戦略 / ライセンス・権利 / M&A・アライアンス / マーケティング / 事業計画・財務 / 組織・HR / テクノロジー・DX / リサーチ・調査設計 から1〜3個"]
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 700,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content?.map(c => c.text || '').join('') || '';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    showClaudePreview(conv, parsed);
+  } catch(e) {
+    showToast('AI分析に失敗しました。再試行してください。');
+    document.getElementById('ci-loading').style.display = 'none';
+    document.getElementById('ci-list-area').style.display = 'block';
+  }
+}
+
+function showClaudePreview(conv, parsed) {
+  document.getElementById('ci-loading').style.display = 'none';
+  document.getElementById('ci-project').value = parsed.project || conv.name || '';
+  document.getElementById('ci-date').value = (conv.created_at || today()).slice(0, 10);
+  document.getElementById('ci-body').value = parsed.body || '';
+  document.getElementById('ci-skill').value = parsed.skill || '';
+  document.getElementById('ci-gap').value = parsed.gap || '';
+
+  document.querySelectorAll('#ci-phase-tags .tag-opt').forEach(el => {
+    el.classList.toggle('selected', (parsed.phaseTags || []).includes(el.textContent.trim()));
+  });
+  document.querySelectorAll('#ci-industry-tags .tag-opt').forEach(el => {
+    el.classList.toggle('selected', (parsed.industryTags || []).includes(el.textContent.trim()));
+  });
+
+  document.getElementById('ci-preview').style.display = 'block';
+  document.getElementById('ci-preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function saveClaudeEntry() {
+  const body = document.getElementById('ci-body').value.trim();
+  if (!body) { showToast('内容を入力してください'); return; }
+  const skill = document.getElementById('ci-skill').value.trim();
+  const fullBody = skill ? `${body}\n\n【身についたスキル】${skill}` : body;
+  const entry = {
+    id: Date.now(),
+    type: 'daily',
+    date: document.getElementById('ci-date').value || today(),
+    start: '', end: '',
+    project: document.getElementById('ci-project').value.trim(),
+    body: fullBody,
+    gap: document.getElementById('ci-gap').value.trim(),
+    phaseTags: [...document.querySelectorAll('#ci-phase-tags .tag-opt.selected')].map(e => e.textContent.trim()),
+    industryTags: [...document.querySelectorAll('#ci-industry-tags .tag-opt.selected')].map(e => e.textContent.trim()),
+    source: 'claude-import',
+  };
+  logs.unshift(entry);
+  await saveLogs();
+  updateKPIs();
+  showToast('ログを保存しました ✓');
+  backToConvList();
+}
+
+function backToConvList() {
+  document.getElementById('ci-preview').style.display = 'none';
+  document.getElementById('ci-list-area').style.display = 'block';
+}
+
+function resetClaudeImport() {
+  claudeConversations = [];
+  ciPage = 0;
+  document.getElementById('ci-drop-zone').style.display = 'block';
+  document.getElementById('ci-list-area').style.display = 'none';
+  document.getElementById('ci-loading').style.display = 'none';
+  document.getElementById('ci-preview').style.display = 'none';
+  document.getElementById('ci-search').value = '';
+}
+
+// ────────────────────────────────────────────
+// Export / Import
+// ────────────────────────────────────────────
+function exportJSON() {
+  if (!logs.length) { showToast('ログが0件です'); return; }
+  const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `consultant_log_${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('JSONをダウンロードしました ✓');
+}
+
+function exportCSV() {
+  if (!logs.length) { showToast('ログが0件です'); return; }
+  const headers = ['日付', '開始', '終了', 'タイプ', 'プロジェクト', '内容', '気づき・ギャップ', 'フェーズタグ', '業界タグ'];
+  const rows = logs.map(l => [
+    l.date, l.start || '', l.end || '',
+    l.type === 'timelog' ? 'タイムログ' : 'デイリー',
+    l.project || '',
+    l.body.replace(/"/g, '""'),
+    (l.gap || '').replace(/"/g, '""'),
+    (l.phaseTags || []).join('|'),
+    (l.industryTags || []).join('|'),
+  ].map(v => `"${v}"`).join(','));
+
+  const bom = '\uFEFF'; // UTF-8 BOM for Excel
+  const csv = bom + [headers.join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `consultant_log_${today()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSVをダウンロードしました ✓');
+}
+
+async function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const imported = JSON.parse(text);
+    if (!Array.isArray(imported)) throw new Error('形式が不正です');
+    // 重複しないIDのものだけ追加
+    const existingIds = new Set(logs.map(l => l.id));
+    const newEntries = imported.filter(l => !existingIds.has(l.id));
+    logs = [...newEntries, ...logs].sort((a,b) => b.id - a.id);
+    await saveLogs();
+    updateKPIs();
+    showToast(`${newEntries.length} 件のログを取り込みました ✓`);
+  } catch(e) {
+    showToast('読み込みに失敗しました。JSONファイルを確認してください。');
+  }
+  event.target.value = ''; // reset input
+}
+
+// ────────────────────────────────────────────
+// 成果物読み込み機能
+// ────────────────────────────────────────────
+
+// SheetJS と mammoth を動的ロード
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag-over');
+  const file = event.dataTransfer.files[0];
+  if (file) processWorkFile(file);
+}
+
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (file) processWorkFile(file);
+  event.target.value = '';
+}
+
+async function processWorkFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  showWorkLoading('ファイルを読み込み中…');
+
+  try {
+    let extractedText = '';
+
+    if (ext === 'csv' || ext === 'txt') {
+      extractedText = await file.text();
+
+    } else if (ext === 'xlsx' || ext === 'xls') {
+      showWorkLoading('Excelを解析中…');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const parts = [];
+      wb.SheetNames.forEach(name => {
+        const ws = wb.Sheets[name];
+        const csv = XLSX.utils.sheet_to_csv(ws, { skipHidden: true });
+        // 最初の30行だけ取る（トークン節約）
+        const rows = csv.split('\n').slice(0, 30).join('\n');
+        if (rows.trim()) parts.push(`[シート: ${name}]\n${rows}`);
+      });
+      extractedText = parts.join('\n\n');
+
+    } else if (ext === 'docx') {
+      showWorkLoading('Wordファイルを解析中…');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+      const buf = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer: buf });
+      extractedText = result.value.slice(0, 4000);
+
+    } else if (ext === 'pdf') {
+      showWorkLoading('PDFを解析中…');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pages = Math.min(pdf.numPages, 8);
+      const textParts = [];
+      for (let i = 1; i <= pages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        textParts.push(content.items.map(it => it.str).join(' '));
+      }
+      extractedText = textParts.join('\n').slice(0, 4000);
+
+    } else {
+      showToast('対応していない形式です');
+      hideWorkLoading();
+      return;
+    }
+
+    if (!extractedText.trim()) {
+      showToast('テキストを抽出できませんでした');
+      hideWorkLoading();
+      return;
+    }
+
+    showWorkLoading('AIが内容を分析中…（10〜20秒）');
+    await analyzeWorkWithAI(file.name, extractedText);
+
+  } catch(e) {
+    console.error(e);
+    showToast('ファイルの読み込みに失敗しました: ' + e.message);
+    hideWorkLoading();
+  }
+}
+
+async function analyzeWorkWithAI(fileName, text) {
+  const phaseList = '仮説構築 / リサーチ・情報収集 / インタビュー・ヒアリング / 分析・示唆出し / 資料作成・ストーリーライン / クライアント提案・報告 / 実行支援・PMO / レビュー・QA';
+  const industryList = 'アニメ・IP制作 / ゲーム / 配信・プラットフォーム / マンガ・出版 / グローバル戦略 / ライセンス・権利 / M&A・アライアンス / マーケティング / 事業計画・財務 / 組織・HR / テクノロジー・DX / リサーチ・調査設計';
+
+  const prompt = `あなたはコンサルタントのキャリア記録アシスタントです。
+以下は「${fileName}」というファイルの内容です。
+
+---
+${text}
+---
+
+このファイルを作成・分析した人物の業務ログを生成してください。
+以下のJSON形式のみで返答してください（前後に説明文・マークダウン不要）：
+
+{
+  "project": "プロジェクト名（ファイル名や内容から推定、20文字以内）",
+  "body": "やったこと・学んだことの説明（150文字以内）。「〜を作成した」「〜を分析した」「〜を整理した」など具体的に。",
+  "gap": "このファイルを作るだけでは身につかないスキルや、さらに深めるべき点（80文字以内）",
+  "phaseTags": ["${phaseList}"の中から最もあてはまるものを1〜3個、配列で],
+  "industryTags": ["${industryList}"の中から最もあてはまるものを1〜3個、配列で]
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 600,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content?.map(c => c.text || '').join('') || '';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    showWorkPreview(fileName, parsed);
+  } catch(e) {
+    showToast('AI分析に失敗しました。再試行してください。');
+    hideWorkLoading();
+  }
+}
+
+function showWorkLoading(msg) {
+  document.getElementById('drop-zone').style.display = 'none';
+  document.getElementById('work-preview').style.display = 'none';
+  document.getElementById('work-loading').style.display = 'block';
+  document.getElementById('work-loading-msg').textContent = msg;
+}
+
+function hideWorkLoading() {
+  document.getElementById('work-loading').style.display = 'none';
+  document.getElementById('drop-zone').style.display = 'block';
+}
+
+function showWorkPreview(fileName, parsed) {
+  document.getElementById('work-loading').style.display = 'none';
+  document.getElementById('drop-zone').style.display = 'none';
+
+  document.getElementById('work-file-info').textContent = `📎 ${fileName} を読み込みました`;
+  document.getElementById('wp-project').value = parsed.project || '';
+  document.getElementById('wp-date').value = today();
+  document.getElementById('wp-body').value = parsed.body || '';
+  document.getElementById('wp-gap').value = parsed.gap || '';
+
+  // タグをリセットしてAI推奨タグを選択
+  document.querySelectorAll('#wp-phase-tags .tag-opt').forEach(el => {
+    el.classList.toggle('selected', (parsed.phaseTags || []).includes(el.textContent.trim()));
+  });
+  document.querySelectorAll('#wp-industry-tags .tag-opt').forEach(el => {
+    el.classList.toggle('selected', (parsed.industryTags || []).includes(el.textContent.trim()));
+  });
+
+  document.getElementById('work-preview').style.display = 'block';
+}
+
+async function saveWorkEntry() {
+  const body = document.getElementById('wp-body').value.trim();
+  if (!body) { showToast('内容を入力してください'); return; }
+
+  const entry = {
+    id: Date.now(),
+    type: 'daily',
+    date: document.getElementById('wp-date').value || today(),
+    start: '', end: '',
+    project: document.getElementById('wp-project').value.trim(),
+    body,
+    gap: document.getElementById('wp-gap').value.trim(),
+    phaseTags: [...document.querySelectorAll('#wp-phase-tags .tag-opt.selected')].map(e => e.textContent.trim()),
+    industryTags: [...document.querySelectorAll('#wp-industry-tags .tag-opt.selected')].map(e => e.textContent.trim()),
+    source: 'file-import',
+  };
+
+  logs.unshift(entry);
+  await saveLogs();
+  updateKPIs();
+  resetWorkImport();
+  showToast('ログを保存しました ✓');
+  showPage('history');
+}
+
+function resetWorkImport() {
+  document.getElementById('work-preview').style.display = 'none';
+  document.getElementById('work-loading').style.display = 'none';
+  document.getElementById('drop-zone').style.display = 'block';
+}
+
+// ────────────────────────────────────────────
+// Init
+// ────────────────────────────────────────────
+document.getElementById('f-date').value = today();
+setEntryType('timelog');
+loadLogs();
+</script>
+</body>
+</html>
